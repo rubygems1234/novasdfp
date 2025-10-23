@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+
+import re
+from utils.logger import log_event
+
+def check_password_strength(password):
+    """
+    Evaluates the strength of a given password.
+    Returns \'Weak\', \'Medium\', or \'Strong\'.
+    """
+    strength = 0
+    feedback = []
+
+    # Criteria 1: Length
+    if len(password) >= 8:
+        strength += 1
+        feedback.append("Length: Good (8+ characters)")
+    else:
+        feedback.append("Length: Weak (less than 8 characters)")
+
+    # Criteria 2: Uppercase letters
+    if re.search(r"[A-Z]", password):
+        strength += 1
+        feedback.append("Uppercase: Present")
+    else:
+        feedback.append("Uppercase: Missing")
+
+    # Criteria 3: Lowercase letters
+    if re.search(r"[a-z]", password):
+        strength += 1
+        feedback.append("Lowercase: Present")
+    else:
+        feedback.append("Lowercase: Missing")
+
+    # Criteria 4: Numbers
+    if re.search(r"\\d", password):
+        strength += 1
+        feedback.append("Numbers: Present")
+    else:
+        feedback.append("Numbers: Missing")
+
+    # Criteria 5: Symbols
+    if re.search(r"[^a-zA-Z0-9]", password):
+        strength += 1
+        feedback.append("Symbols: Present")
+    else:
+        feedback.append("Symbols: Missing")
+
+    log_event(f"Password strength check for \'{password}\': {strength} out of 5 criteria met.")
+
+    if strength == 5:
+        return "Strong", feedback
+    elif strength >= 3:
+        return "Medium", feedback
+    else:
+        return "Weak", feedback
+
+if __name__ == '__main__':
+    test_passwords = [
+        "password",
+        "Password123",
+        "P@ssw0rd123!",
+        "short",
+        "NoNumbersOrSymbols"
+    ]
+
+    for pwd in test_passwords:
+        strength, feedback = check_password_strength(pwd)
+        print(f"Password: {pwd}\nStrength: {strength}\nFeedback: {chr(10).join(feedback)}\n---")
+
+
+
+
